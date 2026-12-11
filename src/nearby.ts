@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { getPath, type Language } from './i18n';
 import catalog from './data/nearby.tsv?raw';
 import localPhotos from './data/local-photos.json';
+import highlights from './data/nearby-highlights.tsv?raw';
 import editorial from './data/nearby-guide.tsv?raw';
 import visitorFacts from './data/nearby-facts.tsv?raw';
 
@@ -17,12 +18,18 @@ const guideBySlug = new Map(editorial.trim().split('\n').map((line) => {
   return [slug, copy] as const;
 }));
 
+const highlightsBySlug = new Map(highlights.trim().split('\n').map((line) => {
+  const [slug, ...copy] = line.split('|');
+  return [slug, copy] as const;
+}));
+
 export const places = catalog.trim().split('\n').map((line, index) => {
   const [slug, id, en, zh, address, file, ...summaries] = line.split('|');
   const hash = createHash('md5').update(file).digest('hex');
   const filename = encodeURIComponent(file);
   const guide = guideBySlug.get(slug);
-  if (!guide) throw new Error(`Missing visitor guide for ${slug}`);
+  const highlight = highlightsBySlug.get(slug);
+  if (!guide || !highlight) throw new Error(`Missing visitor guide for ${slug}`);
   const region = address.includes('Klaten') || address.includes('Magelang') ? 'Jawa Tengah' : 'Daerah Istimewa Yogyakarta';
   return {
     slug,
@@ -38,6 +45,7 @@ export const places = catalog.trim().split('\n').map((line, index) => {
     summary: (lang: Language) => summaries[languages[lang]],
     guide: (lang: Language) => ({
       background: guide[languages[lang]],
+      highlight: highlight[languages[lang]],
       tips: guide[3 + languages[lang]],
     }),
     facts: (lang: Language) => {

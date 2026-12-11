@@ -1,4 +1,5 @@
 ---
+import visitCopy from '../visit-copy';
 import BaseLayout from './BaseLayout.astro';
 import { getContent, getPath, languages, type Language } from '../i18n';
 import { walkingRoute, walkSlug, walkTitle } from '../walking-route';
@@ -60,11 +61,16 @@ const walk = place?.group === 0;
 const directions = query && `https://www.google.com/maps/dir/?api=1&origin=Tugu+Jogja%2C+Yogyakarta&destination=${query}&travelmode=${walk ? 'walking' : 'driving'}`;
 const route = walk ? copy.walking : copy.driving;
 const source = facts?.source ?? map;
+const operatorSite = place?.slug === 'keraton-yogyakarta' ? 'https://www.kratonjogja.id/' : place?.slug === 'benteng-vredeburg' ? 'https://vredeburg.id/' : facts?.source;
 const hours = facts?.hours || copy.currentHours;
 const fees = facts?.fees || copy.currentFees;
 const photoQuestion = { id: 'Di mana sudut foto terbaik?', en: 'Where can I take a good photo?', zh: '在哪里取景比较合适？' }[lang];
-const answers = place ? [guide?.background ?? description, place.address, route, `${hours} ${fees}`, copy.reviews, guide?.tips ?? description] : [];
-const faq = answers.map((answer, index) => ({ question: index === copy.questions.length ? photoQuestion : copy.questions[index], answer }));
+const visitor = visitCopy[lang];
+const etiquette = visitor.etiquette[place?.group ?? 0];
+const lodging = visitor.lodging[place?.group ?? 0];
+const answers = place ? [guide?.background ?? description, place.address, route, `${hours} ${fees}`, copy.reviews, guide?.tips ?? description, guide?.highlight ?? description, etiquette, lodging] : [];
+const questions = [...copy.questions, photoQuestion, ...visitor.questions];
+const faq = answers.map((answer, index) => ({ question: questions[index], answer }));
 const page = { ...home, title: place ? `${name} | ${nearbyLabel[lang]}` : name, description, faq };
 const schema = {
   '@context': 'https://schema.org',
@@ -118,6 +124,10 @@ const related = place && places.filter((item) => item.group === place.group && i
             {orderedLinks.map(({ label, stop }) => stop && <a class="photo-credit" href={stop.href}>{label} · {stop.name}</a>)}
           </nav>}
           <p class="section-lede">{description}</p>
+          {place && <p class="hero-visit">
+            {facts?.hours || <a href={source}>{visitor.early}</a>}
+            <a href={map}>{visitor.rating}</a>
+          </p>}
           {place && <div class="nearby-actions">
             <a class="button button-primary" href={map}>{copy.map} · {name}</a>
             <a class="button button-secondary" href="#visit">{copy.visit}</a>
@@ -133,21 +143,28 @@ const related = place && places.filter((item) => item.group === place.group && i
           <div class="section-inner story-grid">
             <div>
               <h2 class="display section-title" id="nearby-about">{copy.about} {name}</h2>
-              <p class="section-lede">{guide?.background}</p>
+              <p class="section-lede">{name} · {place.address}</p>
             </div>
             <div>
               <h3>{copy.managed}</h3>
               <p>{facts?.operator || copy.area}</p>
-              {facts?.source && <a class="photo-credit" href={facts.source}>{copy.source}</a>}
+              {operatorSite && <a class="photo-credit" href={operatorSite}>{copy.managed}</a>}
             </div>
           </div>
         </section>
         <section class="section texture" id="visit">
           <div class="section-inner story-grid">
+            <div><h2 class="display section-title">{copy.visit}</h2><p class="section-lede">{guide?.highlight}</p></div>
+            <div><h3>{visitor.highlights}</h3><p>{description}</p></div>
+          </div>
+        </section>
+        <section class="section texture">
+          <div class="section-inner story-grid">
             <div>
-              <h2 class="display section-title">{copy.visit}</h2>
+              <h2 class="display section-title">{visitor.basics}</h2>
               <dl class="nearby-facts">
                 <dt>{copy.address}</dt><dd>{place.address}</dd>
+                <dt>{visitor.region}</dt><dd>{place.region}</dd>
                 {facts?.operator && <><dt>{copy.operator}</dt><dd>{facts.operator}</dd></>}
                 <dt>{copy.hours}</dt><dd>{facts?.hours ? hours : <a href={source}>{hours}</a>}</dd>
                 <dt>{copy.fees}</dt><dd>{facts?.fees ? fees : <a href={source}>{fees}</a>}</dd>
@@ -156,13 +173,28 @@ const related = place && places.filter((item) => item.group === place.group && i
             </div>
             <div>
               <h3>{copy.transport}</h3>
-              <ol class="nearby-steps"><li>{route}</li><li>{description}</li></ol>
-              <h3>{copy.photoTips}</h3>
-              <p>{guide?.tips}</p>
-              <div class="nearby-actions">
-                <a class="button button-primary" href={directions}>{copy.directions}</a>
-                <a class="button button-secondary" href={map}>{copy.reviews}</a>
-              </div>
+              <p>{route}</p>
+              <a class="button button-primary" href={directions}>{copy.directions}</a>
+            </div>
+          </div>
+        </section>
+        <section class="section story">
+          <div class="section-inner story-grid">
+            <div><h2 class="display section-title">{visitor.discover}</h2><p>{guide?.background}</p></div>
+            <div>
+              <h3>{visitor.route}</h3>
+              <ol class="nearby-steps"><li>{route}</li><li>{description}</li><li>{guide?.tips}</li></ol>
+            </div>
+          </div>
+        </section>
+        <section class="section texture">
+          <div class="section-inner story-grid">
+            <div><h2>{visitor.notices}</h2><p>{etiquette}</p></div>
+            <div><h2>{visitor.photos}</h2><p>{guide?.tips}</p></div>
+            <div><h2>{visitor.stay}</h2><p>{lodging}</p></div>
+            <div><h2>{visitor.reviews}</h2><a class="button button-secondary" href={map}>{copy.reviews}</a></div>
+            <div><h2>{visitor.arrival}</h2><p>{place.address}, {place.region}</p>
+              <a class="photo-credit" href={map}>{copy.map} · {name}</a>
             </div>
           </div>
         </section>
@@ -203,6 +235,8 @@ const related = place && places.filter((item) => item.group === place.group && i
 <style>
   .nearby-languages { display: inline-flex; }
   .nearby-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  .hero-visit { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; }
+  .hero-visit a { text-decoration: underline; text-underline-offset: .2em; }
   .nearby-photo { margin: 2rem 0 0; }
   .nearby-photo img { display: block; width: 100%; max-height: 34rem; object-fit: contain; object-position: left center; }
   .nearby-photo figcaption { padding-top: .5rem; }
