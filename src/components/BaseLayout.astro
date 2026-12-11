@@ -1,18 +1,24 @@
 ---
 // Design reminder: “Malam di Pal Putih” — indigo editorial heritage, real photography, restrained brass accents.
 import '../styles/global.css';
-import type { PageContent } from '../i18n';
+import type { Language, PageContent } from '../i18n';
 import { getPath, languages, shared } from '../i18n';
 
-interface Props { page: PageContent; }
-const { page } = Astro.props as Props;
+interface Props {
+  page: PageContent;
+  paths?: Record<Language, string>;
+  image?: string;
+  schema?: object;
+}
+const { page, paths, image = '/media/tugu-yogyakarta-wide.jpg', schema } = Astro.props as Props;
+const path = (lang: Language) => paths?.[lang] ?? getPath(lang);
 const siteUrl = Astro.site ?? new URL('https://gotugujogja.com');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
-const languageMap = Object.fromEntries(languages.map((lang) => [lang === 'id' ? 'id-ID' : lang === 'en' ? 'en' : 'zh-CN', new URL(getPath(lang), siteUrl).href]));
+const languageMap = Object.fromEntries(languages.map((lang) => [lang === 'id' ? 'id-ID' : lang === 'en' ? 'en' : 'zh-CN', new URL(path(lang), siteUrl).href]));
 const placeJsonLd = {
   '@context': 'https://schema.org', '@type': 'TouristAttraction',
   name: 'Tugu Jogja', alternateName: ['Tugu Yogyakarta', 'Tugu Pal Putih'],
-  description: page.description, image: new URL('/media/tugu-yogyakarta-wide.jpg', siteUrl).href,
+  description: page.description, image: new URL(image, siteUrl).href,
   address: { '@type': 'PostalAddress', streetAddress: 'Jl. Jend. Sudirman, Gowongan, Kec. Jetis', addressLocality: 'Kota Yogyakarta', addressRegion: 'Daerah Istimewa Yogyakarta', postalCode: '55233', addressCountry: 'ID' },
   geo: { '@type': 'GeoCoordinates', latitude: '-7.7829174', longitude: '110.3670608' },
   url: canonical,
@@ -30,7 +36,7 @@ const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     <meta name="theme-color" content="#16283a" />
     <link rel="canonical" href={canonical} />
     {Object.entries(languageMap).map(([hreflang, href]) => <link rel="alternate" hreflang={hreflang} href={href} />)}
-    <link rel="alternate" hreflang="x-default" href={new URL('/', siteUrl).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(path('id'), siteUrl).href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" sizes="16x16" href="/favicon.svg" />
     <link rel="icon" sizes="32x32" href="/favicon.svg" />
@@ -43,19 +49,19 @@ const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     <meta property="og:locale" content={page.lang === 'id' ? 'id_ID' : page.lang === 'en' ? 'en_US' : 'zh_CN'} />
     <meta property="og:title" content={page.title} />
     <meta property="og:description" content={page.description} />
-    <meta property="og:image" content={new URL('/media/tugu-yogyakarta-wide.jpg', siteUrl).href} />
+    <meta property="og:image" content={new URL(image, siteUrl).href} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:title" content={page.title} />
     <meta name="twitter:description" content={page.description} />
-    <meta name="twitter:image" content={new URL('/media/tugu-yogyakarta-wide.jpg', siteUrl).href} />
+    <meta name="twitter:image" content={new URL(image, siteUrl).href} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(placeJsonLd)} />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema ?? placeJsonLd)} />
+    {page.faq.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXM22WWPKP"></script>
     <script is:inline>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments)} gtag('js', new Date()); gtag('config', 'G-HXM22WWPKP');</script>
   </head>
   <body>
-    <a class="skip-link" href="#content">Skip to content</a>
+    <a class="skip-link" href="#content">{({ id: 'Lewati ke konten', en: 'Skip to content', zh: '跳至正文' })[page.lang]}</a>
     <slot />
   </body>
 </html>

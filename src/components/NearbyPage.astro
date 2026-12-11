@@ -1,0 +1,175 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getContent, getPath, languages, type Language } from '../i18n';
+import { nearbyLabel, nearbyPath, places, type Place } from '../nearby';
+
+interface Props { lang: Language; place?: Place }
+const { lang, place } = Astro.props;
+const home = getContent(lang);
+const copy = {
+  id: {
+    intro: 'Mulai dari Tugu Jogja dan pilih tujuan di pusat kota, Kotagede, atau kawasan candi di timur.',
+    language: 'Pilih bahasa', directions: 'Petunjuk arah', map: 'Buka peta lokasi', reviews: 'Baca ulasan di Google Maps',
+    visit: 'Rencanakan kunjungan', address: 'Lokasi', operator: 'Pengelola', hours: 'Jam buka', fees: 'Tiket dan akses',
+    photo: 'Sumber foto', source: 'Informasi kunjungan', more: 'Lanjutkan perjalanan', faq: 'Pertanyaan umum',
+    currentHours: 'Lihat jadwal pada informasi kunjungan.', currentFees: 'Lihat harga dan ketentuan masuk pada informasi kunjungan.',
+    walking: 'Mulai dari Tugu Jogja dan ikuti rute pejalan kaki lewat penyeberangan resmi.',
+    driving: 'Mulai dari Tugu Jogja dengan kendaraan dan pilih pintu masuk lokasi sebagai titik turun.',
+    groups: ['Koridor Tugu–Keraton', 'Museum dan kawasan sekitar kota', 'Candi di timur Yogyakarta', 'Candi di Magelang'],
+    questions: ['Apa yang bisa dilihat?', 'Di mana lokasinya?', 'Bagaimana cara menuju lokasi?', 'Di mana melihat jam dan tarif?', 'Di mana membaca ulasan?'],
+  },
+  en: {
+    intro: 'Start at Tugu Jogja and choose a stop in the city center, Kotagede or the eastern temple area.',
+    language: 'Select language', directions: 'Get directions', map: 'Open location map', reviews: 'Read reviews on Google Maps',
+    visit: 'Plan your visit', address: 'Location', operator: 'Operator', hours: 'Opening hours', fees: 'Tickets and access',
+    photo: 'Photo source', source: 'Visitor information', more: 'Continue exploring', faq: 'Frequently asked questions',
+    currentHours: 'See the visitor information for opening times.', currentFees: 'See the visitor information for prices and entry rules.',
+    walking: 'Start at Tugu Jogja and follow the walking route using marked crossings.',
+    driving: 'Take a ride from Tugu Jogja and set your drop-off at the site entrance.',
+    groups: ['Tugu–Palace corridor', 'Museums and neighborhoods', 'Temples east of Yogyakarta', 'Magelang temples'],
+    questions: ['What can I see here?', 'Where is it?', 'How do I get there?', 'Where can I find hours and prices?', 'Where can I read reviews?'],
+  },
+  zh: {
+    intro: '从日惹纪念碑出发，按兴趣选择市中心步行、哥打格德老城或东郊古寺。',
+    language: '选择语言', directions: '查看路线', map: '打开景点地图', reviews: '在 Google 地图阅读游客评价',
+    visit: '游览建议', address: '地点', operator: '管理主体', hours: '开放时间', fees: '门票与参观',
+    photo: '照片来源', source: '参观资料', more: '继续游览', faq: '常见问题',
+    currentHours: '通过参观资料查看开放时间。', currentFees: '通过参观资料查看门票及入场条件。',
+    walking: '从日惹纪念碑沿步行路线出发，过街时走标记的人行横道。',
+    driving: '从日惹纪念碑乘车出发，将下车点设在景点入口。',
+    groups: ['纪念碑至王宫步行线', '博物馆与城区街区', '日惹东郊古寺', '马格朗古寺'],
+    questions: ['这里有什么看点？', '景点在哪里？', '怎样前往？', '在哪里看开放时间与票价？', '在哪里看游客评价？'],
+  },
+}[lang];
+
+const name = place?.name[lang] ?? nearbyLabel[lang];
+const description = place?.summary(lang) ?? copy.intro;
+const paths = { id: nearbyPath('id', place?.slug), en: nearbyPath('en', place?.slug), zh: nearbyPath('zh', place?.slug) };
+const facts = place?.facts(lang);
+const query = place && encodeURIComponent(`${place.name.id}, ${place.address}`);
+const map = query && `https://www.google.com/maps/search/?api=1&query=${query}`;
+const walk = place?.group === 0;
+const directions = query && `https://www.google.com/maps/dir/?api=1&origin=Tugu+Jogja%2C+Yogyakarta&destination=${query}&travelmode=${walk ? 'walking' : 'driving'}`;
+const route = walk ? copy.walking : copy.driving;
+const source = facts?.source ?? map;
+const hours = facts?.hours || copy.currentHours;
+const fees = facts?.fees || copy.currentFees;
+const answers = place ? [description, place.address, route, `${hours} ${fees}`, copy.reviews] : [];
+const faq = answers.map((answer, index) => ({ question: copy.questions[index], answer }));
+const page = { ...home, title: place ? `${name} | ${nearbyLabel[lang]}` : name, description, faq };
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': place ? 'TouristAttraction' : 'CollectionPage',
+  name,
+  description,
+  url: new URL(paths[lang], Astro.site).href,
+  inLanguage: home.locale,
+  ...(place && {
+    image: place.image,
+    hasMap: map,
+    alternateName: place.name.id,
+    address: { '@type': 'PostalAddress', streetAddress: place.address, addressCountry: 'ID' },
+  }),
+};
+const related = place && places.filter((item) => item.group === place.group && item.slug !== place.slug).slice(0, 4);
+---
+<BaseLayout {page} {paths} {schema} image={place?.image}>
+  <div class="shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href={getPath(lang)}>
+          <img class="brand-mark" src="/media/tugu-jogja-mark.webp" alt="" width="56" height="56" />
+          <span class="brand-type"><span>{home.brandKicker}</span><strong>Tugu Jogja</strong></span>
+        </a>
+        <nav class="language-switcher nearby-languages" aria-label={copy.language}>
+          {languages.map((language) => <a class:list={{ active: lang === language }} href={paths[language]} aria-current={lang === language ? 'page' : undefined}>{getContent(language).label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="section texture">
+        <div class="section-inner">
+          {place && <a class="photo-credit" href={nearbyPath(lang)}>{nearbyLabel[lang]}</a>}
+          <h1 class="display section-title">{name}</h1>
+          <p class="section-lede">{description}</p>
+          {place && <div class="nearby-actions">
+            <a class="button button-primary" href={map}>{copy.map}</a>
+            <a class="button button-secondary" href="#visit">{copy.visit}</a>
+          </div>}
+          {place && <figure class="nearby-photo">
+            <img src={place.image} alt={name} decoding="async" fetchpriority="high" />
+            <figcaption><a class="photo-credit" href={place.photoSource}>{copy.photo}</a></figcaption>
+          </figure>}
+        </div>
+      </section>
+      {place ? <>
+        <section class="section story" id="visit">
+          <div class="section-inner story-grid">
+            <div>
+              <h2 class="display section-title">{copy.visit}</h2>
+              <dl class="nearby-facts">
+                <dt>{copy.address}</dt><dd>{place.address}</dd>
+                {facts?.operator && <><dt>{copy.operator}</dt><dd>{facts.operator}</dd></>}
+                <dt>{copy.hours}</dt><dd>{facts?.hours ? hours : <a href={source}>{hours}</a>}</dd>
+                <dt>{copy.fees}</dt><dd>{facts?.fees ? fees : <a href={source}>{fees}</a>}</dd>
+              </dl>
+              <a class="photo-credit" href={source}>{copy.source}</a>
+            </div>
+            <div>
+              <ol class="nearby-steps"><li>{route}</li><li>{description}</li></ol>
+              <div class="nearby-actions">
+                <a class="button button-primary" href={directions}>{copy.directions}</a>
+                <a class="button button-secondary" href={map}>{copy.reviews}</a>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="section texture">
+          <div class="section-inner faq-grid">
+            <h2 class="display faq-title">{copy.faq}</h2>
+            <div class="faq-list">{faq.map(({ question, answer }, index) => <details>
+              <summary>{question}</summary>
+              <p>{index === 4 ? <a href={map}>{answer}</a> : index === 3 ? <a href={source}>{answer}</a> : answer}</p>
+            </details>)}</div>
+          </div>
+        </section>
+        <section class="section nearby">
+          <div class="section-inner">
+            <h2 class="display section-title">{copy.more}</h2>
+            <ul class="guide-links">
+              {related?.map((item) => <li><a href={nearbyPath(lang, item.slug)}>{item.name[lang]}</a></li>)}
+              <li><a href={nearbyPath(lang)}>{nearbyLabel[lang]}</a></li>
+            </ul>
+          </div>
+        </section>
+      </> : copy.groups.map((group, index) => <section class="section nearby">
+        <div class="section-inner">
+          <h2 class="display section-title">{group}</h2>
+          <ul class="guide-links">
+            {places.filter((item) => item.group === index).map((item) => <li>
+              <a href={nearbyPath(lang, item.slug)}>{item.name[lang]}</a>
+              <p>{item.summary(lang)}</p>
+            </li>)}
+          </ul>
+        </div>
+      </section>)}
+    </main>
+    <footer class="site-footer"><div class="footer-inner"><p>{home.disclaimer}</p><a href={getPath(lang)}>Tugu Jogja</a></div></footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .nearby-languages { display: inline-flex; }
+  .nearby-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  .nearby-photo { margin: 2rem 0 0; }
+  .nearby-photo img { display: block; width: 100%; max-height: 34rem; object-fit: contain; object-position: left center; }
+  .nearby-photo figcaption { padding-top: .5rem; }
+  .nearby-facts { display: grid; grid-template-columns: minmax(7em, auto) 1fr; gap: .75rem 1rem; margin: 1rem 0; }
+  .nearby-facts dt { font-weight: 700; }
+  .nearby-facts dd { margin: 0; }
+  .nearby-steps { list-style: decimal; padding-inline-start: 1.25rem; }
+  .nearby-steps li + li { margin-top: .65rem; }
+  .guide-links { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .guide-links a, .nearby-facts a { text-decoration: underline; text-underline-offset: .2em; }
+  .guide-links p { max-width: 65ch; margin-top: .3rem; }
+</style>
