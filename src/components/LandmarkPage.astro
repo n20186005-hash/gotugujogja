@@ -1,5 +1,6 @@
 ---
 // Design reminder: “Malam di Pal Putih” — indigo editorial heritage, real photography, restrained brass accents.
+import { walkingRoute, walkSlug, walkTitle } from '../walking-route';
 import { nearbyPath, nearbyLabel } from '../nearby';
 import type { PageContent } from '../i18n';
 import { getPath, languages, shared } from '../i18n';
@@ -130,6 +131,8 @@ const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7041.397
           <p class="eyebrow" style="margin-top: 2.6rem">{page.sightsTitle}</p>
           <div class="nearby-list">{page.sights.map((item, index) => <article class="nearby-item"><span>0{index + 1}</span><div><h3>{item.title}</h3><p>{item.body}</p></div></article>)}</div>
           <a class="button button-primary" href={nearbyPath(page.lang)}>{nearbyLabel[page.lang]}</a>
+          <p><a class="photo-credit" href={nearbyPath(page.lang, walkSlug)}>{walkTitle[page.lang]}</a></p>
+          <p><a class="photo-credit" href={walkingRoute(page.lang)[1].href}>{walkingRoute(page.lang)[1].name}</a></p>
         </div>
       </div>
     </section>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import { getContent, getPath, languages, type Language } from '../i18n';
+import { walkingRoute, walkSlug, walkTitle } from '../walking-route';
 import { nearbyLabel, nearbyPath, places, type Place } from '../nearby';
 
 interface Props { lang: Language; place?: Place }
@@ -71,6 +72,17 @@ const schema = {
     address: { '@type': 'PostalAddress', streetAddress: place.address, addressCountry: 'ID' },
   }),
 };
+const stops = walkingRoute(lang);
+const stopIndex = place ? stops.findIndex((stop) => stop.slug === place.slug) : -1;
+const routeLabel = {
+  id: ['Sebelumnya', 'Berikutnya'],
+  en: ['Previous stop', 'Next stop'],
+  zh: ['上一站', '下一站'],
+}[lang];
+const orderedLinks = stopIndex > 0 ? [
+  { label: routeLabel[0], stop: stops[stopIndex - 1] },
+  { label: routeLabel[1], stop: stops[stopIndex + 1] },
+] : [];
 const related = place && places.filter((item) => item.group === place.group && item.slug !== place.slug).slice(0, 4);
 ---
 <BaseLayout {page} {paths} {schema} image={place?.image}>
@@ -91,6 +103,12 @@ const related = place && places.filter((item) => item.group === place.group && i
         <div class="section-inner">
           {place && <a class="photo-credit" href={nearbyPath(lang)}>{nearbyLabel[lang]}</a>}
           <h1 class="display section-title">{name}</h1>
+          {(!place || stopIndex > 0) && <div class="nearby-actions">
+            <a class="photo-credit" href={nearbyPath(lang, walkSlug)}>{walkTitle[lang]}</a>
+          </div>}
+          {orderedLinks.length > 0 && <nav class="nearby-actions" aria-label={walkTitle[lang]}>
+            {orderedLinks.map(({ label, stop }) => stop && <a class="photo-credit" href={stop.href}>{label} · {stop.name}</a>)}
+          </nav>}
           <p class="section-lede">{description}</p>
           {place && <div class="nearby-actions">
             <a class="button button-primary" href={map}>{copy.map}</a>
