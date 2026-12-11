@@ -1,0 +1,16 @@
+---
+import NearbyPage from '../../../components/NearbyPage.astro';
+import { places } from '../../../nearby';
+
+import WalkingRoute from '../../../components/WalkingRoute.astro';
+import { walkSlug } from '../../../walking-route';
+
+export function getStaticPaths() {
+  return [{ params: { slug: undefined }, props: { slug: undefined } },
+    { params: { slug: walkSlug }, props: { slug: walkSlug } },
+    ...places.map((place) => ({ params: { slug: place.slug }, props: { slug: place.slug } }))];
+}
+
+const place = places.find((entry) => entry.slug === Astro.props.slug);
+---
+{Astro.props.slug === walkSlug ? <WalkingRoute lang="en" /> : <NearbyPage lang="en" {place} />}

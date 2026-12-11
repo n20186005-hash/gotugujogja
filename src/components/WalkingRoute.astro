@@ -1,0 +1,127 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getContent, getPath, languages, type Language } from '../i18n';
+import { nearbyLabel, nearbyPath } from '../nearby';
+import { walkingMap, walkingRoute, walkSlug, walkTitle } from '../walking-route';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const home = getContent(lang);
+const copy = {
+  id: {
+    intro: 'Ikuti sumbu kota dari Tugu Jogja ke Keraton. Singgah di Malioboro dan Pasar Beringharjo sebelum masuk ke kawasan Kedhaton.',
+    map: 'Buka rute jalan kaki di Google Maps', language: 'Pilih bahasa', order: 'Empat perhentian',
+    plan: 'Waktu berangkat', timing: 'Mulai pagi agar ada waktu untuk melihat pasar dan mengunjungi Kedhaton. Cek jadwal Keraton sebelum berangkat, terutama saat ada agenda keraton.',
+    official: 'Informasi kunjungan Keraton', heritage: 'Sumbu filosofi Yogyakarta',
+    steps: [
+      'Lihat monumen dari trotoar di simpang Jalan Jenderal Sudirman. Lanjut ke selatan melalui Jalan Margo Utomo menuju kawasan stasiun.',
+      'Ikuti trotoar Malioboro ke arah selatan. Singgah di toko batik sebelum melanjutkan ke bagian selatan jalan.',
+      'Masuk dari Jalan Margo Mulyo untuk melihat kios batik dan rempah. Kembali ke jalan utama, lalu lanjut lewat Titik Nol menuju Alun-Alun Utara.',
+      'Gunakan loket Kedhaton di Jalan Rotowijayan untuk mengunjungi bagian istana yang dibuka untuk umum.',
+    ],
+  },
+  en: {
+    intro: 'Follow Yogyakarta’s city axis from Tugu Jogja to the Royal Palace. Stop at Malioboro and Beringharjo Market on your way to Kedhaton.',
+    map: 'Open walking directions in Google Maps', language: 'Select language', order: 'Four stops in order',
+    plan: 'When to start', timing: 'Start in the morning to leave time for the market and Kedhaton. Check the palace schedule before setting out, especially on royal event days.',
+    official: 'Royal Palace visitor information', heritage: 'Yogyakarta’s Philosophical Axis',
+    steps: [
+      'View the monument from the pavement at the Jalan Jenderal Sudirman intersection. Walk south along Jalan Margo Utomo toward the railway station area.',
+      'Follow the Malioboro sidewalks south. Stop at a batik shop before continuing along the street.',
+      'Enter from Jalan Margo Mulyo for the batik and spice stalls. Return to the main road and walk via Kilometer Zero toward North Square.',
+      'Use the Kedhaton ticket entrance on Jalan Rotowijayan to visit the public section of the palace.',
+    ],
+  },
+  zh: {
+    intro: '从日惹纪念碑出发，沿城市轴线向南走。先逛马里奥波罗大街和贝林哈佐市场，再进王宫 Kedhaton 参观区。',
+    map: '在 Google 地图打开步行路线', language: '选择语言', order: '按顺序游览四站',
+    plan: '出发时间', timing: '建议上午出发，为逛市场和参观王宫各留一段时间。出发前先看王宫的当日开放安排，遇到宫廷活动时尤其值得留意。',
+    official: '王宫参观资料', heritage: '日惹哲学轴线资料',
+    steps: [
+      '在苏迪曼将军路交叉口的人行道上看纪念碑，再沿 Margo Utomo 路向南走，前往火车站一带。',
+      '沿马里奥波罗大街的人行道继续向南，途中可以进一家蜡染店，逛完再沿大街前行。',
+      '从 Margo Mulyo 路一侧进市场，看蜡染和香料摊。逛完回到主路，经过零公里地标，向王宫北广场走。',
+      '前往 Rotowijayan 路上的 Kedhaton 售票入口，从这里进入王宫开放参观的区域。',
+    ],
+  },
+}[lang];
+
+const title = walkTitle[lang];
+const stops = walkingRoute(lang);
+const paths = {
+  id: nearbyPath('id', walkSlug),
+  en: nearbyPath('en', walkSlug),
+  zh: nearbyPath('zh', walkSlug),
+};
+const page = { ...home, title, description: copy.intro, faq: [] };
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description: copy.intro,
+  url: new URL(paths[lang], Astro.site).href,
+  inLanguage: home.locale,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    itemListElement: stops.map(({ name, href }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      url: new URL(href, Astro.site).href,
+    })),
+  },
+};
+---
+<BaseLayout {page} {paths} {schema}>
+  <div class="shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href={getPath(lang)}>
+          <img class="brand-mark" src="/media/tugu-jogja-mark.webp" alt="" width="56" height="56" />
+          <span class="brand-type"><span>{home.brandKicker}</span><strong>Tugu Jogja</strong></span>
+        </a>
+        <nav class="language-switcher" aria-label={copy.language}>
+          {languages.map((language) => <a class:list={{ active: lang === language }} href={paths[language]} aria-current={lang === language ? 'page' : undefined}>{getContent(language).label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <section class="section texture">
+        <div class="section-inner">
+          <a class="photo-credit" href={nearbyPath(lang)}>{nearbyLabel[lang]}</a>
+          <h1 class="display section-title">{title}</h1>
+          <p class="section-lede">{copy.intro}</p>
+          <a class="button button-primary" href={walkingMap}>{copy.map}</a>
+        </div>
+      </section>
+      <section class="section nearby">
+        <div class="section-inner">
+          <h2 class="display section-title">{copy.order}</h2>
+          <ol class="walking-stops">
+            {stops.map((stop, index) => <li>
+              <h3><a href={stop.href}>{stop.name}</a></h3>
+              <p>{copy.steps[index]}</p>
+            </li>)}
+          </ol>
+          <h2>{copy.plan}</h2>
+          <p>{copy.timing}</p>
+          <p class="walking-sources">
+            <a href="https://www.kratonjogja.id/">{copy.official}</a>
+            <a href="https://visitingjogja.jogjaprov.go.id/en/17770/philosophy-axis-of-keraton-ngayogyakarta/">{copy.heritage}</a>
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><div class="footer-inner"><p>{home.disclaimer}</p><a href={getPath(lang)}>Tugu Jogja</a></div></footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .walking-stops { list-style: decimal; padding-inline-start: 1.5rem; margin: 1.5rem 0 2rem; }
+  .walking-stops li + li { margin-top: 1.25rem; }
+  .walking-stops p { margin-top: .3rem; max-width: 64ch; }
+  .walking-sources { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; }
+  .walking-stops a, .walking-sources a { text-decoration: underline; text-underline-offset: .2em; }
+  .button { margin-top: 1rem; }
+</style>
