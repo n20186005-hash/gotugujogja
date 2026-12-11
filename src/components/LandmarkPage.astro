@@ -7,6 +7,23 @@ import { getPath, languages, shared } from '../i18n';
 
 interface Props { page: PageContent; }
 const { page } = Astro.props as Props;
+const accessibility = {
+  id: {
+    home: 'Beranda Tugu Jogja', navigation: 'Navigasi utama', language: 'Pilih bahasa',
+    hero: 'Tugu Yogyakarta di persimpangan jalan', portrait: 'Monumen Tugu Yogyakarta',
+    crossroads: 'Tugu Yogyakarta dan persimpangan di sekitarnya', map: 'Peta Tugu Jogja',
+  },
+  en: {
+    home: 'Tugu Jogja home', navigation: 'Primary navigation', language: 'Select language',
+    hero: 'Tugu Yogyakarta at the crossroads', portrait: 'Tugu Yogyakarta monument',
+    crossroads: 'Tugu Yogyakarta and the surrounding crossroads', map: 'Tugu Jogja map',
+  },
+  zh: {
+    home: '日惹纪念碑首页', navigation: '主导航', language: '选择语言',
+    hero: '街道交叉口的日惹纪念碑', portrait: '日惹纪念碑',
+    crossroads: '日惹纪念碑与周边路口', map: '日惹纪念碑地图',
+  },
+}[page.lang];
 const featuredStops = walkingRoute(page.lang).slice(1);
 const checkedNotes = {
  id: 'Diperiksa 19 Oktober 2026: Google Maps 4,8/5 dari 54.272 ulasan pihak ketiga; listing 24 jam tidak menjamin akses jalan atau keselamatan malam. Sumber sejarah berbeda: Dinpertaru Kota menyebut asal 1756, Dinas Kebudayaan DIY menyebut 1755; keduanya menempatkan pembangunan kembali pada 1889. Karena itu panduan memakai asal abad ke-18.',
@@ -23,17 +40,17 @@ const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7041.397
 <div class="shell">
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href={getPath(page.lang)} aria-label="Tugu Jogja home">
+      <a class="brand" href={getPath(page.lang)} aria-label={accessibility.home}>
         <img class="brand-mark" src="/media/tugu-jogja-mark.webp" alt="" width="56" height="56" />
         <span class="brand-type"><span>{page.brandKicker}</span><strong>Tugu Jogja</strong></span>
       </a>
-      <nav class="desktop-nav" aria-label="Primary navigation">
+      <nav class="desktop-nav" aria-label={accessibility.navigation}>
         {page.nav.map(([target, label]) => <a href={`#${target}`}>{label}</a>)}
-        <span class="language-switcher" aria-label="Language selection">
+        <span class="language-switcher" aria-label={accessibility.language}>
           {languages.map((lang) => <a class:list={{ active: lang === page.lang }} href={getPath(lang)} aria-current={lang === page.lang ? 'page' : undefined}>{lang === 'id' ? 'ID' : lang === 'en' ? 'EN' : '中文'}</a>)}
         </span>
       </nav>
-      <div class="mobile-lang" aria-label="Language selection">
+      <div class="mobile-lang" aria-label={accessibility.language}>
         {languages.map((lang) => <a class:list={{ active: lang === page.lang }} href={getPath(lang)} aria-current={lang === page.lang ? 'page' : undefined}>{lang === 'id' ? 'ID' : lang === 'en' ? 'EN' : '中文'}</a>)}
       </div>
     </div>
@@ -41,7 +58,7 @@ const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7041.397
 
   <main id="content">
     <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-image" src="/media/tugu-yogyakarta-wide.jpg" alt="Tugu Yogyakarta in its street setting" fetchpriority="high" />
+      <img class="hero-image" src="/media/tugu-yogyakarta-wide.jpg" alt={accessibility.hero} fetchpriority="high" />
       <div class="hero-shade"></div>
       <div class="hero-layout">
         <div class="hero-copy reveal">
@@ -68,7 +85,7 @@ const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7041.397
           <p class="section-lede">{page.introBody}</p>
         </div>
         <figure class="intro-image-wrap">
-          <img class="intro-image" src="/media/tugu-yogyakarta-portrait.jpg" alt="Tugu Yogyakarta monument" loading="lazy" />
+          <img class="intro-image" src="/media/tugu-yogyakarta-portrait.jpg" alt={accessibility.portrait} loading="lazy" />
           <figcaption><a class="photo-credit" href={shared.photoSource} target="_blank" rel="noreferrer">{page.photoCredit}</a></figcaption>
         </figure>
       </div>
@@ -111,7 +128,7 @@ const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7041.397
           <p class="section-lede visit-copy">{page.visitBody}</p>
           <dl class="visit-list">{page.visitList.map(([term, definition]) => <div><dt>{term}</dt><dd>{definition}</dd></div>)}</dl>
         </div>
-        <div class="visit-art"><img src="/media/tugu-yogyakarta-wide.jpg" alt="Tugu Yogyakarta and the surrounding crossroads" loading="lazy" /></div>
+        <div class="visit-art"><img src="/media/tugu-yogyakarta-wide.jpg" alt={accessibility.crossroads} loading="lazy" /></div>
       </div>
     </section>
 
@@ -152,7 +169,7 @@ const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7041.397
         <p class="eyebrow">{page.mapKicker}</p>
         <h2 class="display section-title" id="map-title">{page.mapTitle}</h2>
         <div class="map-wrap" style="margin-top: 2.5rem">
-          <iframe src={mapEmbed} title="Tugu Jogja map" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          <iframe src={mapEmbed} title={accessibility.map} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
           <div class="map-caption"><p>{page.mapBody}</p><a href={shared.map} target="_blank" rel="noreferrer">{page.mapLink}</a></div>
         </div>
       </div>
@@ -170,5 +187,5 @@ const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7041.397
     </section>
   </main>
 
-  <footer class="site-footer"><div class="footer-inner"><p>{page.disclaimer}</p><p>{privacyNotes[page.lang]} <a href="https://policies.google.com/privacy">Google Privacy Policy</a></p><p class="footer-credit">{page.sourceLabel}: Dinpertaru Yogyakarta & Dinas Kebudayaan DIY</p></div></footer>
+  <footer class="site-footer"><div class="footer-inner"><p>{page.disclaimer}</p><p>{privacyNotes[page.lang]} <a href="https://policies.google.com/privacy">{({ id: 'Kebijakan Privasi Google', en: 'Google Privacy Policy', zh: 'Google 隐私政策' })[page.lang]}</a></p><p class="footer-credit">{page.sourceLabel}: Dinpertaru Yogyakarta & Dinas Kebudayaan DIY</p></div></footer>
 </div>
