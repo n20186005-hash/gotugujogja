@@ -7,6 +7,7 @@ import { getPath, languages, shared } from '../i18n';
 
 interface Props { page: PageContent; }
 const { page } = Astro.props as Props;
+const featuredStops = walkingRoute(page.lang).slice(1);
 const checkedNotes = {
  id: 'Diperiksa 19 Oktober 2026: Google Maps 4,8/5 dari 54.272 ulasan pihak ketiga; listing 24 jam tidak menjamin akses jalan atau keselamatan malam. Sumber sejarah berbeda: Dinpertaru Kota menyebut asal 1756, Dinas Kebudayaan DIY menyebut 1755; keduanya menempatkan pembangunan kembali pada 1889. Karena itu panduan memakai asal abad ke-18.',
  en: 'Checked 19 October 2026: Google Maps 4.8/5 from 54,272 third-party reviews; a 24-hour listing does not guarantee street access or night safety. Historical sources differ: the city planning department gives 1756 for the original, while the provincial culture department gives 1755; both place rebuilding in 1889. This guide therefore uses an 18th-century origin.',
@@ -132,7 +133,9 @@ const mapEmbed = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7041.397
           <div class="nearby-list">{page.sights.map((item, index) => <article class="nearby-item"><span>0{index + 1}</span><div><h3>{item.title}</h3><p>{item.body}</p></div></article>)}</div>
           <a class="button button-primary" href={nearbyPath(page.lang)}>{nearbyLabel[page.lang]}</a>
           <p><a class="photo-credit" href={nearbyPath(page.lang, walkSlug)}>{walkTitle[page.lang]}</a></p>
-          <p><a class="photo-credit" href={walkingRoute(page.lang)[1].href}>{walkingRoute(page.lang)[1].name}</a></p>
+          <ul class="nearby-list">
+            {featuredStops.map((stop) => <li><a class="photo-credit" href={stop.href}>{stop.name}</a></li>)}
+          </ul>
         </div>
       </div>
     </section>
