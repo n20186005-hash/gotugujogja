@@ -192,7 +192,7 @@ export const content: Record<Language, PageContent> = {
       { tag: 'E', title: 'Fuel & charging', body: 'For combustion or electric vehicles, use licensed facilities compatible with your vehicle. Connector type, power, queues, and payment arrangements can change.' },
       { tag: 'A', title: 'Accessibility & rest', body: 'Pavements, crossings, seating, prayer spaces, and step-free access are not consistent on every block. Plan the route that best matches your mobility needs.' }
     ],
-    servicesNote: 'Neutrality note: availability, fees, accessibility, and hours can change. This non-profit site is not affiliated with, compensated by, or ranking any service provider.',
+    servicesNote: 'Neutrality note: availability, fees, accessibility, and hours can change. This independent guide is not affiliated with, compensated by, or ranking any service provider.',
     nearbyKicker: 'Continue the route', nearbyTitle: 'Flavour, streets, and landmarks on one line.',
     foodsTitle: 'Food nearby', foods: [
       { title: 'Gudeg', body: 'Try Yogyakarta’s young-jackfruit specialty in the central city; select a place whose access and parking suit your route.' },
@@ -263,7 +263,7 @@ export const content: Record<Language, PageContent> = {
       { tag: 'E', title: '加油与充电', body: '燃油车或电动车应使用符合车辆要求的合规设施。接口类型、功率、排队情况和支付方式都可能变化。' },
       { tag: 'A', title: '无障碍与休息', body: '不同街段的人行道、过街、座椅、祈祷空间与无障碍通行条件并不一致。请按自身行动需求规划更合适的路线。' }
     ],
-    servicesNote: '中立说明：服务可用性、收费、无障碍条件与营业时间可能随时变化。本非营利网站不隶属于、不接受报酬于、也不对任何服务提供者进行排名。',
+    servicesNote: '中立说明：服务可用性、收费、无障碍条件与营业时间可能随时变化。本独立旅游指南不隶属于、不接受报酬于、也不对任何服务提供者进行排名。',
     nearbyKicker: '继续这条路线', nearbyTitle: '味道、街道与地标，在同一条线上展开。',
     foodsTitle: '周边美食', foods: [
       { title: 'Gudeg', body: '可在市中心品尝日惹特色的嫩菠萝蜜料理；请根据路线选择出入与停车方便的餐厅。' },
