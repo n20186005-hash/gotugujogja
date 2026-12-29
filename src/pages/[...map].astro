@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { getContent, getPath, languages, type Language } from '../i18n';
+import { places, nearbyLabel, nearbyPath } from '../nearby';
+import { walkSlug, walkTitle } from '../walking-route';
+import { mapPaths, guide } from '../map-guide';
+
+export function getStaticPaths() {
+  return languages.map(lang => ({ params:{ map:mapPaths[lang].slice(1,-1) }, props:{lang} }));
+}
+const { lang } = Astro.props as {lang:Language};
+const home = getContent(lang);
+const t = guide[lang];
+const faq = [35,37,39,41].map(i=>({question:t[i],answer:t[i+1]}));
+const page = {...home,title:t[1],description:t[2],faq};
+const schema = {'@context':'https://schema.org','@type':'WebPage',name:t[0],inLanguage:home.locale,url:new URL(mapPaths[lang],Astro.site).href};
+const routes = [
+  {i:5,color:'#9c4028',slugs:['','malioboro','pasar-beringharjo','keraton-yogyakarta'],xy:[[105,18],[106,56],[108,93],[102,132]]},
+  {i:11,color:'#166244',slugs:['gembira-loka-zoo','museum-affandi','candi-sambisari'],xy:[[32,130],[43,64],[193,22]]},
+  {i:16,color:'#20578e',slugs:['ratu-boko','candi-barong','candi-ijo'],xy:[[28,21],[111,61],[191,130]]},
+  {i:21,color:'#763e79',slugs:['benteng-vredeburg','taman-pintar','gembira-loka-zoo'],xy:[[20,54],[74,71],[197,99]]},
+  {i:26,color:'#845700',slugs:['candi-prambanan','candi-sewu','candi-plaosan'],xy:[[36,129],[36,48],[194,28]]},
+].map(r=>({...r,stops:r.slugs.map((slug,j)=>{
+  const place=places.find(p=>p.slug===slug);
+  if (slug && !place) throw Error(slug);
+  return {name:place?.name[lang]??'Tugu Jogja',href:slug?nearbyPath(lang,slug):getPath(lang),source:place?.facts(lang).source,copy:t[r.i+2+j]};
+})}));
+---
+<BaseLayout mapOnly {page} paths={mapPaths} {schema}>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href={getPath(lang)}><span class="brand-type"><span>{home.brandKicker}</span><strong>Tugu Jogja</strong></span></a>
+    <nav class="language-switcher" aria-label={{id:'Bahasa',en:'Language',zh:'语言'}[lang]}>
+      {languages.map(l=><a href={mapPaths[l]} aria-current={l===lang?'page':undefined} class:list={{active:l===lang}}>{getContent(l).label}</a>)}
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <a href={nearbyPath(lang)}>{nearbyLabel[lang]}</a>
+  <h1 class="display">{t[0]}</h1>
+  <p>{t[3]}</p>
+  <p>{t[4]}</p>
+  <nav class="atlas" aria-label={t[1]}>
+    {routes.map((r,k)=><a href={'#route-'+k} style={'--tone:'+r.color}>
+      <strong>{k+1} · {t[r.i]}</strong>
+      <svg width="220" height="150" viewBox="0 0 220 150" role="img" aria-label={r.stops.map(s=>s.name).join(' → ')}>
+        <path d="M5 35H215M5 75H215M5 115H215M55 6V144M110 6V144M165 6V144" stroke="#ded6c4"/>
+        <path d="M7 63V42L2 51L7 42L12 51" stroke="#16283a" fill="none" stroke-width="2"/>
+        <polyline points={r.xy.map(p=>p.join(',')).join(' ')} stroke="currentColor" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+        {r.xy.map(([x,y],j)=><g><circle cx={x} cy={y} r="14" fill="currentColor"/><text x={x} y={y+5} text-anchor="middle" font-size="15" fill="white">{j+1}</text></g>)}
+      </svg>
+      {r.stops.map((s,j)=><span>{j+1} · {s.name}</span>)}
+    </a>)}
+  </nav>
+  {routes.map((r,k)=><section id={'route-'+k} style={'--tone:'+r.color}>
+    <h2>{k+1} · {t[r.i]}</h2>
+    <p>{t[r.i+1]}</p>
+    {r.stops.map((s,j)=><div>
+      <h3><a href={s.href}>{j+1} · {s.name}</a></h3>
+      <p>{s.copy}</p>
+      {s.source && <a href={s.source}>↗ {new URL(s.source).hostname}</a>}
+    </div>)}
+    {k===0 && <a href={nearbyPath(lang,walkSlug)}>{walkTitle[lang]}</a>}
+  </section>)}
+  <section>
+    <h2>{t[31]}</h2><p>{t[32]}</p>
+    <a href="https://www.bmkg.go.id/">BMKG</a>
+    <a href="https://jogja.polri.go.id/yogyakarta/kontak-kami/darurat.html">{t[33]}</a>
+    <h2>{t[34]}</h2>
+    {faq.map(f=><div><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+  </section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><p>{home.disclaimer}</p><a href={getPath(lang)}>Tugu Jogja</a></div></footer>
+</BaseLayout>
+<style>
+:global(.skip-link){min-height:48px}
+.brand::before{display:none}
+.site-header{position:relative;background:var(--ink)}
+.header-inner{flex-wrap:wrap;gap:.5rem}
+.language-switcher{margin:0;padding:0;border:0}
+.language-switcher a{opacity:1;padding:.6rem}
+a{display:flex;align-items:center;min-height:48px;overflow-wrap:anywhere}
+a:focus-visible{outline:3px solid #be6e1b;outline-offset:3px}
+main{width:min(1080px,100% - 32px);margin:2rem auto 5rem;color:#16283a;line-height:1.65;overflow-wrap:anywhere}
+main a{text-decoration:underline;text-underline-offset:4px}
+h1{font-size:clamp(2rem,5vw,4rem);line-height:1.15;margin:1rem 0}
+h2{font-size:1.55rem;color:var(--tone,#16283a);margin:1rem 0}
+h3{font-size:1.15rem;margin-top:1.2rem}
+p{max-width:70ch;margin:.6rem 0}
+.atlas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:1rem;margin:2rem 0}
+.atlas a{display:block;text-decoration:none;background:#f8f3e8;color:var(--tone);padding:14px;border-top:5px solid}
+.atlas span{display:block;font-size:16px}
+svg{display:block;margin:.6rem auto;max-width:100%}
+section{border-top:3px solid var(--tone,#16283a);margin:2rem auto;max-width:760px}
+</style>
+

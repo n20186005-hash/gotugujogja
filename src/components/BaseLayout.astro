@@ -9,8 +9,9 @@ interface Props {
   paths?: Record<Language, string>;
   image?: string;
   schema?: object;
+  mapOnly?: boolean;
 }
-const { page, paths, image = '/media/tugu-yogyakarta-wide.jpg', schema } = Astro.props as Props;
+const { page, paths, image = '/media/tugu-yogyakarta-wide.jpg', schema, mapOnly = false } = Astro.props as Props;
 const path = (lang: Language) => paths?.[lang] ?? getPath(lang);
 const siteUrl = Astro.site ?? new URL('https://gotugujogja.com');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
@@ -43,25 +44,25 @@ const faqJsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" sizes="16x16" href="/favicon.svg" />
     <link rel="icon" sizes="32x32" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,SOFT,WONK,wght@9..144,0..100,0..1,500;9..144,0..100,0..1,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+    {!mapOnly && <link rel="apple-touch-icon" sizes="180x180" href="/favicon.svg" />}
+    {!mapOnly && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+    {!mapOnly && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+    {!mapOnly && <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,SOFT,WONK,wght@9..144,0..100,0..1,500;9..144,0..100,0..1,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />}
     <title>{page.title}</title>
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={page.lang === 'id' ? 'id_ID' : page.lang === 'en' ? 'en_US' : 'zh_CN'} />
     <meta property="og:title" content={page.title} />
     <meta property="og:description" content={page.description} />
-    <meta property="og:image" content={new URL(image, siteUrl).href} />
+    {!mapOnly && <meta property="og:image" content={new URL(image, siteUrl).href} />}
     <meta property="og:url" content={canonical} />
     <meta name="twitter:title" content={page.title} />
     <meta name="twitter:description" content={page.description} />
-    <meta name="twitter:image" content={new URL(image, siteUrl).href} />
-    <meta name="twitter:card" content="summary_large_image" />
+    {!mapOnly && <meta name="twitter:image" content={new URL(image, siteUrl).href} />}
+    <meta name="twitter:card" content={mapOnly ? "summary" : "summary_large_image"} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema ?? placeJsonLd)} />
     {page.faq.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />}
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXM22WWPKP"></script>
-    <script is:inline>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments)} gtag('js', new Date()); gtag('config', 'G-HXM22WWPKP');</script>
+    {!mapOnly && <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-HXM22WWPKP"></script>}
+    {!mapOnly && <script is:inline>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments)} gtag('js', new Date()); gtag('config', 'G-HXM22WWPKP');</script>}
   </head>
   <body>
     <a class="skip-link" href="#content">{({ id: 'Lewati ke konten', en: 'Skip to content', zh: '跳至正文' })[page.lang]}</a>

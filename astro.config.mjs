@@ -9,6 +9,7 @@ const integrations = site ? [sitemap({filter:(page)=>!page.endsWith('/404/')})] 
 export default defineConfig({
   site,
   output: 'static',
+  outDir: './dist',
   integrations,
   vite: {
     plugins: [tailwindcss()],
